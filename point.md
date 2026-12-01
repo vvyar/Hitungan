@@ -1,6 +1,6 @@
 # Catatan Diskusi
 
-Terakhir diperbarui: 1 Desember 2026 (setelah poin 11)
+Terakhir diperbarui: 1 Desember 2026 (setelah poin 14)
 
 Cara lanjut di akun lain: unggah file ini ke chat baru dan tulis "lanjutkan diskusi dari point.md".
 
@@ -35,6 +35,11 @@ Cara lanjut di akun lain: unggah file ini ke chat baru dan tulis "lanjutkan disk
 9. Bug: tombol "Tambah sekolah" tidak berfungsi. Penyebab: satu tanda `}` hilang di fungsi `mk` akibat edit checklist per kolom, sehingga seluruh script error. Sudah diperbaiki dan diuji (tambah sekolah, hitung total, checklist kolom dan baris, tanpa error).
 10. Total baris SD/B3 dipecah dua: Besar = Siswa Besar - Alergi Besar, Kecil = Siswa Kecil - Alergi Kecil. Di bawahnya ada baris kecil "Semua" (Besar + Kecil + Guru). Jenjang lain tetap satu total. Asumsi: Guru tidak masuk hitungan Besar/Kecil.
 11. Hosting GitHub Pages sudah dibuat pengguna (vvyar.github.io/Hitun...). Chrome menawarkan "Buat pintasan" karena app belum bisa diinstal. Dibuat file PWA: `index.html` (hitung-sekolah.html + link manifest + daftar service worker), `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`. Semua diunggah ke repo yang sama, di folder yang sama. Sudah diuji di localhost: service worker aktif, manifest terbaca, app jalan.
+12. Jenjang "SD/B3" dipisah jadi "SD" dan "B3". SD tetap punya kolom Besar/Kecil. B3 satu kolom seperti SMP/SMA. Asumsi: B3 tidak punya Besar/Kecil.
+   - Rekap 4 kotak di bawah ringkasan: Alergi (semua sekolah), B3 (total semua baris B3 = Siswa + Guru - Alergi), Jml Kecil (Siswa Kecil - Alergi Kecil, semua SD), Jml Besar (Siswa Besar - Alergi Besar, semua SD). Baris LIBUR tidak dihitung.
+   - File yang perlu diunggah ulang ke GitHub: `index.html` dan `sw.js` (cache dinaikkan ke v2). Baris SD lama tetap SD.
+13. Rekap ditambah kotak "Non-B3" = jumlah sekolah selain B3 (semua baris yang jenjangnya bukan B3, termasuk yang LIBUR). Rekap kini: Sekolah (semua), Non-B3, Libur, Alergi, B3, Jml Kecil, Jml Besar. Unggah ulang `index.html` dan `sw.js` (cache v3).
+14. B3 sekarang juga punya kolom Besar/Kecil (Siswa dan Alergi), sama seperti SD. Total baris B3 tampil Besar, Kecil, dan Semua. Rekap: label "Jml Kecil/Jml Besar" diganti "SD Kecil/SD Besar" (hanya SD), ditambah "B3 Kecil/B3 Besar" (hanya B3). Kotak B3 tetap total semua baris B3. Nilai Siswa/Alergi tunggal lama pada baris B3 tidak ikut terhitung. Unggah ulang `index.html` dan `sw.js` (cache v4).
 
 ## Status saat ini
 

@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hitung Sekolah</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#f4f6f8;--card:#fff;--tx:#1c2430;--mu:#6b7684;--bd:#dde2e8;--ac:#2563eb;--ok:#16a34a;--off:#e8ebef;--wr:#dc2626;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -45,6 +49,7 @@ tfoot td:first-child{background:var(--off)}
 .ck2{width:20px;height:20px;accent-color:var(--ok);flex:none}
 .cd input.n{opacity:.55;text-decoration:line-through}
 .tl{font-size:15px;white-space:nowrap}.tl small{font-size:10px;color:var(--mu);font-weight:600}.ta{font-size:11px;color:var(--mu);font-weight:600;margin-top:2px}
+#rc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 8px 0}#rc div{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 4px;text-align:center;font-weight:800;font-size:18px}#rc small{display:block;font-size:11px;color:var(--mu);font-weight:600}
 #sum{margin:8px 12px 0;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--bd);font-size:14px}
 </style>
 </head>
@@ -55,6 +60,7 @@ tfoot td:first-child{background:var(--off)}
 </header>
 <div class="note" id="note" hidden></div>
 <div id="sum"></div>
+<div id="rc"></div>
 <div class="wrap"><table>
 <thead><tr><th>Nama Sekolah</th><th>Siswa+Guru</th><th>Guru</th><th>Siswa</th><th>Alergi</th><th>Total</th><th>Selesai</th></tr></thead>
 <tbody id="tb"></tbody><tfoot id="tf"></tfoot>
@@ -71,16 +77,17 @@ function cl(x){var y=JSON.parse(JSON.stringify(x));y.forEach(function(r){r.d=fal
 function rows(){if(view==="set")return S.tpl;if(!S.days[S.date])S.days[S.date]=cl(S.tpl);return S.days[S.date]}
 function v(r,f){if(r.rl||r.L[f])return 0;var x=parseFloat(r[f]);return isNaN(x)?0:x}
 function isd(r,f){return !!(r.d||(r.D&&r.D[f]))}
-function fl(r){return r.lv==="sd"?["g","sb","sk","ab","ak"]:["g","s","a"]}
-function rem(r){if(r.rl)return 0;var c=0;function p(f,sg){if(!isd(r,f))c+=sg*v(r,f)}p("g",1);if(r.lv==="sd"){p("sb",1);p("sk",1);p("ab",-1);p("ak",-1)}else{p("s",1);p("a",-1)}return c}
+function sp(r){return r.lv==="sd"||r.lv==="b3"}
+function fl(r){return sp(r)?["g","sb","sk","ab","ak"]:["g","s","a"]}
+function rem(r){if(r.rl)return 0;var c=0;function p(f,sg){if(!isd(r,f))c+=sg*v(r,f)}p("g",1);if(sp(r)){p("sb",1);p("sk",1);p("ab",-1);p("ak",-1)}else{p("s",1);p("a",-1)}return c}
 function sync(r){r.D=r.D||{};r.d=fl(r).every(function(f){return r.L[f]||r.D[f]})}
-function calc(r){var sd=r.lv==="sd";var q=sd?v(r,"sb")+v(r,"sk"):v(r,"s");var al=sd?v(r,"ab")+v(r,"ak"):v(r,"a");var g=v(r,"g");return{q:q,g:g,al:al,x:q+g,t:q+g-al,tb:v(r,"sb")-v(r,"ab"),tk:v(r,"sk")-v(r,"ak")}}
-function totHtml(r,c){if(r.rl)return"LIBUR";if(r.lv==="sd")return'<div class="tl"><small>Besar</small> '+c.tb+'</div><div class="tl"><small>Kecil</small> '+c.tk+'</div><div class="ta">Semua '+c.t+'</div>';return c.t}
+function calc(r){var sd=sp(r);var q=sd?v(r,"sb")+v(r,"sk"):v(r,"s");var al=sd?v(r,"ab")+v(r,"ak"):v(r,"a");var g=v(r,"g");return{q:q,g:g,al:al,x:q+g,t:q+g-al,tb:v(r,"sb")-v(r,"ab"),tk:v(r,"sk")-v(r,"ak")}}
+function totHtml(r,c){if(r.rl)return"LIBUR";if(sp(r))return'<div class="tl"><small>Besar</small> '+c.tb+'</div><div class="tl"><small>Kecil</small> '+c.tk+'</div><div class="ta">Semua '+c.t+'</div>';return c.t}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
 function cell(r,f,lab){
 if(r.rl||r.L[f])return'<div class="c"><div class="lb" data-lb="'+f+'" data-i="'+r.id+'">LIBUR</div></div>';
 return'<div class="c'+(isd(r,f)?" cd":"")+'">'+(lab?'<small>'+lab+'</small>':'')+'<input class="n" inputmode="numeric" data-f="'+f+'" data-i="'+r.id+'" value="'+esc(r[f])+'" placeholder="0"><button class="l" data-l="'+f+'" data-i="'+r.id+'">L</button><input type="checkbox" class="ck2" data-cf="'+f+'" data-i="'+r.id+'"'+(isd(r,f)?" checked":"")+'></div>'}
-function pair(r,a,b,c,d){return r.lv==="sd"?cell(r,b,"Besar")+cell(r,c,"Kecil"):cell(r,a)}
+function pair(r,a,b,c,d){return sp(r)?cell(r,b,"Besar")+cell(r,c,"Kecil"):cell(r,a)}
 function render(){
 var R=rows();
 document.getElementById("ttl").textContent=view==="set"?"Pengaturan Default":"Hitung Sekolah";
@@ -93,7 +100,7 @@ var h="";
 R.forEach(function(r){
 var c=calc(r);
 h+='<tr class="'+(r.d?"dn":"")+'"><td><div class="nm"><input data-f="name" data-i="'+r.id+'" value="'+esc(r.name)+'" placeholder="Nama sekolah"><button class="l w" data-del="'+r.id+'">✕</button></div>'+
-'<select data-lv="'+r.id+'">'+[["sd","SD/B3"],["smp","SMP"],["sma","SMA"],["lain","Lainnya"]].map(function(o){return'<option value="'+o[0]+'"'+(r.lv===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></td>'+
+'<select data-lv="'+r.id+'">'+[["sd","SD"],["b3","B3"],["smp","SMP"],["sma","SMA"],["lain","Lainnya"]].map(function(o){return'<option value="'+o[0]+'"'+(r.lv===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></td>'+
 '<td>'+(r.rl?'<div class="c"><div class="lb" data-lb="x" data-i="'+r.id+'">LIBUR</div></div>':'<div class="c"><span class="xv" data-x="'+r.id+'" style="flex:1">'+c.x+'</span><button class="l" data-l="x" data-i="'+r.id+'">L</button></div>')+'</td>'+
 '<td>'+cell(r,"g")+'</td><td>'+pair(r,"s","sb","sk")+'</td><td>'+pair(r,"a","ab","ak")+'</td>'+
 '<td class="tot" data-t="'+r.id+'">'+totHtml(r,c)+'</td><td class="kc"><input type="checkbox" class="ck" data-ck="'+r.id+'"'+(r.d?" checked":"")+'></td></tr>'});
@@ -103,7 +110,9 @@ function grand(){
 var s={x:0,g:0,q:0,al:0,t:0};rows().forEach(function(r){var c=calc(r);s.x+=c.x;s.g+=c.g;s.q+=c.q;s.al+=c.al;s.t+=c.t});
 document.getElementById("tf").innerHTML='<tr><td>Jumlah</td><td>'+s.x+'</td><td>'+s.g+'</td><td>'+s.q+'</td><td>'+s.al+'</td><td class="tot">'+s.t+'</td><td></td></tr>';
 var p=0,k=0,dn=0;rows().forEach(function(r){var c=calc(r),m=rem(r);p+=m;dn+=c.t-m;if(!r.d&&!r.rl)k++});
-document.getElementById("sum").innerHTML='Belum selesai: <b>'+p+'</b> ('+k+' sekolah) · Selesai: <b>'+dn+'</b>'}
+document.getElementById("sum").innerHTML='Belum selesai: <b>'+p+'</b> ('+k+' sekolah) · Selesai: <b>'+dn+'</b>';
+var rc={n:0,nb:0,lb:0,al:0,b3:0,kc:0,bs:0,b3k:0,b3b:0};rows().forEach(function(r){var c=calc(r);rc.n++;if(r.lv!=="b3")rc.nb++;if(r.rl)rc.lb++;rc.al+=c.al;if(r.lv==="b3"){rc.b3+=c.t;rc.b3k+=c.tk;rc.b3b+=c.tb}if(r.lv==="sd"){rc.kc+=c.tk;rc.bs+=c.tb}});
+document.getElementById("rc").innerHTML='<div><small>Sekolah</small>'+rc.n+'</div><div><small>Non-B3</small>'+rc.nb+'</div><div><small>Libur</small>'+rc.lb+'</div><div><small>Alergi</small>'+rc.al+'</div><div><small>B3</small>'+rc.b3+'</div><div><small>SD Kecil</small>'+rc.kc+'</div><div><small>SD Besar</small>'+rc.bs+'</div><div><small>B3 Kecil</small>'+rc.b3k+'</div><div><small>B3 Besar</small>'+rc.b3b+'</div>'}
 function byId(id){return rows().filter(function(r){return r.id===id})[0]}
 var tb=document.getElementById("tb");
 tb.addEventListener("input",function(e){var t=e.target,r=byId(t.dataset.i);if(!r||!t.dataset.f)return;
@@ -127,6 +136,7 @@ else if(id==="back"){view="day";render()}
 else if(id==="rs"){if(arm){S.days[S.date]=cl(S.tpl);arm=0}else{arm=1;setTimeout(function(){if(arm){arm=0;render()}},3000)}render()}});
 document.getElementById("nav").addEventListener("change",function(e){if(e.target.id==="dt"&&e.target.value){S.date=e.target.value;arm=0;render()}});
 render();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
 </html>
