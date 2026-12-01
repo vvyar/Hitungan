@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hitung Sekolah</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1c2430;--mu:#6b7684;--bd:#dde2e8;--ac:#2563eb;--ok:#16a34a;--off:#e8ebef;--wr:#dc2626;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--card:#1b222b;--tx:#e8edf3;--mu:#8f9bab;--bd:#2c3642;--ac:#5b9bff;--ok:#4ade80;--off:#262e39;--wr:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161c;--card:#1b222b;--tx:#e8edf3;--mu:#8f9bab;--bd:#2c3642;--ac:#5b9bff;--ok:#4ade80;--off:#262e39;--wr:#f87171;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+header{padding:12px 12px 8px}
+h1{font-size:18px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:9px;padding:8px 11px;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}
+button.w{color:var(--wr)}
+input[type=date]{font:inherit;flex:1;min-width:0;padding:8px;border:1px solid var(--bd);border-radius:9px;background:var(--card);color:var(--tx);text-align:center}
+.note{margin:8px 12px 0;padding:8px 10px;border-radius:9px;background:var(--off);color:var(--mu);font-size:13px}
+.wrap{margin:10px 8px;overflow-x:auto;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:780px}
+th{font-size:12px;color:var(--mu);font-weight:600;padding:8px 6px;text-align:center;border-bottom:1px solid var(--bd);background:var(--card);position:sticky;top:0}
+td{padding:6px;border-bottom:1px solid var(--bd);vertical-align:middle;text-align:center}
+th:first-child,td:first-child{position:sticky;left:0;background:var(--card);text-align:left;min-width:132px;z-index:1;border-right:1px solid var(--bd)}
+td input,td select{width:100%;font:inherit;padding:7px 6px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+td input.n{text-align:center}
+td select{margin-top:4px;padding:5px;font-size:13px}
+.c{display:flex;gap:3px;align-items:center;margin:2px 0}
+.c small{font-size:10px;color:var(--mu);width:34px;text-align:right}
+.c input{min-width:46px}
+.l{padding:5px 6px;font-size:11px;border-radius:7px;color:var(--mu)}
+.lb{flex:1;padding:7px 4px;border-radius:8px;background:var(--off);color:var(--mu);font-size:12px;font-weight:700;cursor:pointer}
+.xv{font-weight:700;font-size:16px}
+.tot{font-weight:800;font-size:17px;color:var(--ok)}
+.nm{display:flex;gap:4px}
+.nm input{font-weight:600}
+tfoot td{font-weight:700;background:var(--off);border-bottom:0}
+tfoot td:first-child{background:var(--off)}
+.add{margin:0 8px 14px;width:calc(100% - 16px)}
+.dn td>*{opacity:.5}.dn td.kc>*{opacity:1}.dn input.n,.dn .nm input{text-decoration:line-through}
+.ck{width:26px;height:26px;accent-color:var(--ok)}
+.ck2{width:20px;height:20px;accent-color:var(--ok);flex:none}
+.cd input.n{opacity:.55;text-decoration:line-through}
+.tl{font-size:15px;white-space:nowrap}.tl small{font-size:10px;color:var(--mu);font-weight:600}.ta{font-size:11px;color:var(--mu);font-weight:600;margin-top:2px}
+#sum{margin:8px 12px 0;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--bd);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<h1><span id="ttl">Hitung Sekolah</span><span id="top"></span></h1>
+<div class="bar" id="nav"></div>
+</header>
+<div class="note" id="note" hidden></div>
+<div id="sum"></div>
+<div class="wrap"><table>
+<thead><tr><th>Nama Sekolah</th><th>Siswa+Guru</th><th>Guru</th><th>Siswa</th><th>Alergi</th><th>Total</th><th>Selesai</th></tr></thead>
+<tbody id="tb"></tbody><tfoot id="tf"></tfoot>
+</table></div>
+<button class="add p" id="add">+ Tambah sekolah</button>
+<script>
+var KEY="hitung-sekolah-v1",view="day",arm=0;
+function today(){return new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+function mk(name,lv){return{id:Math.random().toString(36).slice(2,8),name:name||"",lv:lv||"smp",g:"",s:"",sb:"",sk:"",a:"",ab:"",ak:"",L:{},rl:false,d:false,D:{}}}
+var S={tpl:[mk("Sekolah 1","sd"),mk("Sekolah 2","smp")],days:{},date:today()};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.tpl){S=o;S.date=today()}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function cl(x){var y=JSON.parse(JSON.stringify(x));y.forEach(function(r){r.d=false;r.D={}});return y}
+function rows(){if(view==="set")return S.tpl;if(!S.days[S.date])S.days[S.date]=cl(S.tpl);return S.days[S.date]}
+function v(r,f){if(r.rl||r.L[f])return 0;var x=parseFloat(r[f]);return isNaN(x)?0:x}
+function isd(r,f){return !!(r.d||(r.D&&r.D[f]))}
+function fl(r){return r.lv==="sd"?["g","sb","sk","ab","ak"]:["g","s","a"]}
+function rem(r){if(r.rl)return 0;var c=0;function p(f,sg){if(!isd(r,f))c+=sg*v(r,f)}p("g",1);if(r.lv==="sd"){p("sb",1);p("sk",1);p("ab",-1);p("ak",-1)}else{p("s",1);p("a",-1)}return c}
+function sync(r){r.D=r.D||{};r.d=fl(r).every(function(f){return r.L[f]||r.D[f]})}
+function calc(r){var sd=r.lv==="sd";var q=sd?v(r,"sb")+v(r,"sk"):v(r,"s");var al=sd?v(r,"ab")+v(r,"ak"):v(r,"a");var g=v(r,"g");return{q:q,g:g,al:al,x:q+g,t:q+g-al,tb:v(r,"sb")-v(r,"ab"),tk:v(r,"sk")-v(r,"ak")}}
+function totHtml(r,c){if(r.rl)return"LIBUR";if(r.lv==="sd")return'<div class="tl"><small>Besar</small> '+c.tb+'</div><div class="tl"><small>Kecil</small> '+c.tk+'</div><div class="ta">Semua '+c.t+'</div>';return c.t}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function cell(r,f,lab){
+if(r.rl||r.L[f])return'<div class="c"><div class="lb" data-lb="'+f+'" data-i="'+r.id+'">LIBUR</div></div>';
+return'<div class="c'+(isd(r,f)?" cd":"")+'">'+(lab?'<small>'+lab+'</small>':'')+'<input class="n" inputmode="numeric" data-f="'+f+'" data-i="'+r.id+'" value="'+esc(r[f])+'" placeholder="0"><button class="l" data-l="'+f+'" data-i="'+r.id+'">L</button><input type="checkbox" class="ck2" data-cf="'+f+'" data-i="'+r.id+'"'+(isd(r,f)?" checked":"")+'></div>'}
+function pair(r,a,b,c,d){return r.lv==="sd"?cell(r,b,"Besar")+cell(r,c,"Kecil"):cell(r,a)}
+function render(){
+var R=rows();
+document.getElementById("ttl").textContent=view==="set"?"Pengaturan Default":"Hitung Sekolah";
+var nav=document.getElementById("nav");
+if(view==="set"){nav.innerHTML='<button class="p" id="back">Selesai</button>';
+var n=document.getElementById("note");n.hidden=false;n.textContent="Isi di sini jadi nilai default. Hari baru dan tombol Reset memakai data ini."}
+else{document.getElementById("note").hidden=true;
+nav.innerHTML='<button id="pv">‹</button><input type="date" id="dt" value="'+S.date+'"><button id="nx">›</button><button id="st">Setting</button><button class="w" id="rs">'+(arm?"Yakin reset?":"Reset")+'</button>'}
+var h="";
+R.forEach(function(r){
+var c=calc(r);
+h+='<tr class="'+(r.d?"dn":"")+'"><td><div class="nm"><input data-f="name" data-i="'+r.id+'" value="'+esc(r.name)+'" placeholder="Nama sekolah"><button class="l w" data-del="'+r.id+'">✕</button></div>'+
+'<select data-lv="'+r.id+'">'+[["sd","SD/B3"],["smp","SMP"],["sma","SMA"],["lain","Lainnya"]].map(function(o){return'<option value="'+o[0]+'"'+(r.lv===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></td>'+
+'<td>'+(r.rl?'<div class="c"><div class="lb" data-lb="x" data-i="'+r.id+'">LIBUR</div></div>':'<div class="c"><span class="xv" data-x="'+r.id+'" style="flex:1">'+c.x+'</span><button class="l" data-l="x" data-i="'+r.id+'">L</button></div>')+'</td>'+
+'<td>'+cell(r,"g")+'</td><td>'+pair(r,"s","sb","sk")+'</td><td>'+pair(r,"a","ab","ak")+'</td>'+
+'<td class="tot" data-t="'+r.id+'">'+totHtml(r,c)+'</td><td class="kc"><input type="checkbox" class="ck" data-ck="'+r.id+'"'+(r.d?" checked":"")+'></td></tr>'});
+document.getElementById("tb").innerHTML=h||'<tr><td colspan="7" style="text-align:center;color:var(--mu)">Belum ada sekolah</td></tr>';
+grand();save()}
+function grand(){
+var s={x:0,g:0,q:0,al:0,t:0};rows().forEach(function(r){var c=calc(r);s.x+=c.x;s.g+=c.g;s.q+=c.q;s.al+=c.al;s.t+=c.t});
+document.getElementById("tf").innerHTML='<tr><td>Jumlah</td><td>'+s.x+'</td><td>'+s.g+'</td><td>'+s.q+'</td><td>'+s.al+'</td><td class="tot">'+s.t+'</td><td></td></tr>';
+var p=0,k=0,dn=0;rows().forEach(function(r){var c=calc(r),m=rem(r);p+=m;dn+=c.t-m;if(!r.d&&!r.rl)k++});
+document.getElementById("sum").innerHTML='Belum selesai: <b>'+p+'</b> ('+k+' sekolah) · Selesai: <b>'+dn+'</b>'}
+function byId(id){return rows().filter(function(r){return r.id===id})[0]}
+var tb=document.getElementById("tb");
+tb.addEventListener("input",function(e){var t=e.target,r=byId(t.dataset.i);if(!r||!t.dataset.f)return;
+r[t.dataset.f]=t.value;
+if(t.dataset.f!=="name"){var c=calc(r);tb.querySelector('[data-x="'+r.id+'"]').textContent=c.x;tb.querySelector('[data-t="'+r.id+'"]').innerHTML=totHtml(r,c);grand()}
+save()});
+tb.addEventListener("change",function(e){var t=e.target;if(t.dataset.lv){byId(t.dataset.lv).lv=t.value;render()}});
+tb.addEventListener("click",function(e){var t=e.target.closest("[data-l],[data-lb],[data-del],[data-ck],[data-cf]");if(!t)return;
+if(t.dataset.ck){var r0=byId(t.dataset.ck);r0.d=t.checked;r0.D={};if(t.checked)fl(r0).forEach(function(f){r0.D[f]=true});render();return}
+if(t.dataset.cf){var r1=byId(t.dataset.i);r1.D=r1.D||{};if(r1.d)fl(r1).forEach(function(f){r1.D[f]=true});r1.D[t.dataset.cf]=t.checked;sync(r1);render();return}
+if(t.dataset.del){var R=rows();R.splice(R.indexOf(byId(t.dataset.del)),1);render();return}
+var r=byId(t.dataset.i),f=t.dataset.l||t.dataset.lb;
+if(f==="x")r.rl=!r.rl;else if(r.rl)r.rl=false;else r.L[f]=!r.L[f];
+render()});
+document.getElementById("add").onclick=function(){rows().push(mk("","smp"));render()};
+document.getElementById("nav").addEventListener("click",function(e){var id=e.target.id;
+function shift(d){var x=new Date(S.date+"T00:00:00");x.setDate(x.getDate()+d);S.date=x.toISOString().slice(0,10);arm=0;render()}
+if(id==="pv")shift(-1);else if(id==="nx")shift(1);
+else if(id==="st"){view="set";render()}
+else if(id==="back"){view="day";render()}
+else if(id==="rs"){if(arm){S.days[S.date]=cl(S.tpl);arm=0}else{arm=1;setTimeout(function(){if(arm){arm=0;render()}},3000)}render()}});
+document.getElementById("nav").addEventListener("change",function(e){if(e.target.id==="dt"&&e.target.value){S.date=e.target.value;arm=0;render()}});
+render();
+</script>
+</body>
+</html>
